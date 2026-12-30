@@ -203,9 +203,7 @@ export default function CollegeAdminDashboard() {
             );
 
             showMessage(
-                `Certificate issued successfully. ${
-                    response.data.certificateId || ""
-                }`
+                `Certificate issued successfully. ${response.data.certificateId || ""}`
             );
 
             setCertificate({
@@ -255,444 +253,389 @@ export default function CollegeAdminDashboard() {
         { id: "revoke", label: "Revoke Certificate", icon: "⊘" },
     ];
 
-    const inputStyle = {
-        width: "100%",
-        padding: "12px 14px",
-        border: "1px solid #dce3ed",
-        borderRadius: "8px",
-        fontSize: "14px",
-        boxSizing: "border-box",
-        outlineColor: "#2563eb",
-        background: "#fff",
-    };
-
-    const labelStyle = {
-        display: "block",
-        fontSize: "13px",
-        fontWeight: "600",
-        color: "#475569",
-        marginBottom: "7px",
-    };
-
-    const fieldStyle = { marginBottom: "18px" };
-
-    const gridStyle = {
-        display: "grid",
-        gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-        gap: "18px",
-    };
-
-    const buttonStyle = {
-        background: "#2563eb",
-        color: "#fff",
-        border: "none",
-        borderRadius: "8px",
-        padding: "12px 22px",
-        fontWeight: "600",
-        cursor: "pointer",
-    };
-
-    const cardStyle = {
-        background: "#fff",
-        border: "1px solid #e8edf4",
-        borderRadius: "12px",
-        padding: "25px",
-        marginBottom: "22px",
-    };
-
     const field = (label, name, value, onChange, type = "text", required = true) => (
-        <div style={fieldStyle}>
-            <label style={labelStyle}>{label}</label>
+        <div className="college-form-field" key={name}>
+            <label htmlFor={name}>{label}</label>
             <input
-                style={inputStyle}
+                id={name}
                 type={type}
                 value={value}
                 onChange={onChange}
                 required={required}
+                className="college-input"
             />
         </div>
     );
 
     const renderOverview = () => (
         <>
-            <div style={{ marginBottom: "25px" }}>
-                <h2 style={{ margin: "0 0 8px", color: "#172554" }}>
-                    College Admin Dashboard
-                </h2>
-                <p style={{ color: "#64748b", margin: 0 }}>
-                    Manage students, academic records and certificates.
-                </p>
-            </div>
+            <section className="dashboard-welcome college-welcome">
+                <div>
+                    <div className="dashboard-eyebrow">COLLEGE WORKSPACE</div>
+                    <h1>Welcome back!</h1>
+                    <p>
+                        Manage students, academic records and certificates
+                        from one secure workspace.
+                    </p>
+                    <div className="college-user-name">
+                        {user.fullName || user.email}
+                    </div>
+                </div>
+                <div className="welcome-icon">▤</div>
+            </section>
 
-            <div style={cardStyle}>
-                <h3 style={{ color: "#172554" }}>Welcome back!</h3>
-                <p style={{ color: "#64748b" }}>
-                    {user.fullName || user.email}
-                </p>
-                <p style={{ color: "#64748b", fontSize: "14px" }}>
-                    Use the navigation menu to manage your college's academic documents.
-                </p>
-            </div>
-
-            <div style={gridStyle}>
+            <div className="college-overview-grid">
                 {menuItems.slice(1).map((item) => (
                     <button
                         key={item.id}
+                        className="college-overview-card"
                         onClick={() => {
                             setActiveTab(item.id);
                             setMessage("");
                             setError("");
                         }}
-                        style={{
-                            ...cardStyle,
-                            textAlign: "left",
-                            cursor: "pointer",
-                            color: "#1e3a8a",
-                            margin: 0,
-                        }}
                     >
-                        <div style={{ fontSize: "25px", marginBottom: "12px" }}>
-                            {item.icon}
-                        </div>
-                        <strong>{item.label}</strong>
-                        <p style={{ color: "#64748b", fontSize: "13px" }}>
-                            Open and manage
-                        </p>
+                        <div className="college-overview-icon">{item.icon}</div>
+                        <h3>{item.label}</h3>
+                        <p>Open and manage</p>
+                        <span className="college-card-arrow">→</span>
                     </button>
                 ))}
             </div>
+
+            <section className="dashboard-card college-info-card">
+                <h2>College Administration</h2>
+                <p>
+                    Use the navigation menu to register students, maintain
+                    academic records, issue verified certificates and revoke
+                    certificates when required.
+                </p>
+            </section>
         </>
     );
 
+    const activeItem = menuItems.find((item) => item.id === activeTab);
+
     return (
-        <div style={{
-            minHeight: "100vh",
-            display: "flex",
-            background: "#f5f7fb",
-            fontFamily: "'DM Sans', sans-serif",
-            color: "#172554",
-        }}>
-            <aside style={{
-                width: "245px",
-                flexShrink: 0,
-                background: "#10234b",
-                color: "#fff",
-                padding: "25px 15px",
-                boxSizing: "border-box",
-            }}>
-                <h2 style={{ margin: "0 0 5px 10px", fontSize: "23px" }}>
+        <div className="dashboard-page college-dashboard">
+
+            <aside className="dashboard-sidebar">
+                <div className="dashboard-brand">
+                    <div className="dashboard-brand-icon">✓</div>
                     VeriCred
-                </h2>
-                <p style={{
-                    margin: "0 0 35px 10px",
-                    color: "#a9badb",
-                    fontSize: "12px",
-                }}>
-                    COLLEGE ADMINISTRATION
-                </p>
+                </div>
 
-                {menuItems.map((item) => (
-                    <button
-                        key={item.id}
-                        onClick={() => {
-                            setActiveTab(item.id);
-                            setMessage("");
-                            setError("");
-                        }}
-                        style={{
-                            display: "block",
-                            width: "100%",
-                            padding: "13px 12px",
-                            marginBottom: "7px",
-                            border: "none",
-                            borderRadius: "8px",
-                            textAlign: "left",
-                            color: "#fff",
-                            background: activeTab === item.id ? "#2563eb" : "transparent",
-                            cursor: "pointer",
-                            fontSize: "14px",
-                        }}
-                    >
-                        <span style={{ marginRight: "12px" }}>{item.icon}</span>
-                        {item.label}
-                    </button>
-                ))}
+                <p className="sidebar-section-title">COLLEGE WORKSPACE</p>
 
-                <button
-                    onClick={logout}
-                    style={{
-                        ...buttonStyle,
-                        width: "100%",
-                        marginTop: "35px",
-                        background: "#dc3545",
-                    }}
-                >
-                    Sign out
+                <nav className="college-sidebar-nav">
+                    {menuItems.map((item) => (
+                        <button
+                            key={item.id}
+                            onClick={() => {
+                                setActiveTab(item.id);
+                                setMessage("");
+                                setError("");
+                            }}
+                            className={`sidebar-link ${activeTab === item.id ? "active" : ""}`}
+                        >
+                            <span>{item.icon}</span>
+                            {item.label}
+                        </button>
+                    ))}
+                </nav>
+
+                <div className="sidebar-footer">
+                    <span className="sidebar-status-dot"></span>
+                    Secure Administration
+                </div>
+
+                <button className="college-logout-button" onClick={logout}>
+                    ↪ Sign Out
                 </button>
             </aside>
 
-            <main style={{
-                flex: 1,
-                minWidth: 0,
-                padding: "35px",
-                overflowX: "auto",
-            }}>
-                {message && (
-                    <div style={{
-                        padding: "13px",
-                        background: "#dcfce7",
-                        color: "#166534",
-                        borderRadius: "8px",
-                        marginBottom: "18px",
-                    }}>
-                        {message}
+            <main className="dashboard-main">
+
+                <header className="dashboard-topbar">
+                    <div>
+                        <div className="topbar-label">VERICRED WORKSPACE</div>
+                        <h2>{activeItem?.label || "College Dashboard"}</h2>
                     </div>
-                )}
 
-                {error && (
-                    <div style={{
-                        padding: "13px",
-                        background: "#fee2e2",
-                        color: "#991b1b",
-                        borderRadius: "8px",
-                        marginBottom: "18px",
-                    }}>
-                        {error}
+                    <div className="topbar-profile">
+                        <div className="profile-avatar">CA</div>
+                        <span>College Admin</span>
                     </div>
-                )}
+                </header>
 
-                {activeTab === "overview" && renderOverview()}
+                <div className="dashboard-content">
 
-                {activeTab === "student" && (
-                    <div style={cardStyle}>
-                        <h2>Register New Student</h2>
-                        <p style={{ color: "#64748b" }}>
-                            Enter the student's personal and academic details.
-                        </p>
+                    {message && (
+                        <div className="alert-success">{message}</div>
+                    )}
 
-                        <form onSubmit={submitStudent}>
-                            <div style={gridStyle}>
-                                {field("Full Name", "fullName", student.fullName,
-                                    (e) => setStudent({ ...student, fullName: e.target.value }))}
+                    {error && (
+                        <div className="alert-error">{error}</div>
+                    )}
 
-                                {field("Email", "email", student.email,
-                                    (e) => setStudent({ ...student, email: e.target.value }), "email")}
+                    {activeTab === "overview" && renderOverview()}
 
-                                {field("Password", "password", student.password,
-                                    (e) => setStudent({ ...student, password: e.target.value }), "password")}
-
-                                {field("Roll Number", "rollNumber", student.rollNumber,
-                                    (e) => setStudent({ ...student, rollNumber: e.target.value }))}
-
-                                {field("APAAR ID", "apaarId", student.apaarId,
-                                    (e) => setStudent({ ...student, apaarId: e.target.value }))}
-
-                                {field("Degree", "degree", student.degree,
-                                    (e) => setStudent({ ...student, degree: e.target.value }))}
-
-                                {field("Branch", "branch", student.branch,
-                                    (e) => setStudent({ ...student, branch: e.target.value }))}
-
-                                {field("Admission Year", "admissionYear", student.admissionYear,
-                                    (e) => setStudent({ ...student, admissionYear: e.target.value }), "number")}
-
-                                {field("Graduation Year", "graduationYear", student.graduationYear,
-                                    (e) => setStudent({ ...student, graduationYear: e.target.value }), "number")}
-
-                                {field("Date of Birth", "dateOfBirth", student.dateOfBirth,
-                                    (e) => setStudent({ ...student, dateOfBirth: e.target.value }), "date")}
-                            </div>
-
-                            <button style={buttonStyle} disabled={loading}>
-                                {loading ? "Registering..." : "Register Student"}
-                            </button>
-                        </form>
-                    </div>
-                )}
-
-                {activeTab === "academic" && (
-                    <div style={cardStyle}>
-                        <h2>Add Academic Record</h2>
-
-                        <form onSubmit={submitAcademic}>
-                            <div style={gridStyle}>
-                                {field("Student Roll Number", "rollNumber", academic.rollNumber,
-                                    (e) => setAcademic({ ...academic, rollNumber: e.target.value }))}
-
-                                {field("Academic Year", "academicYear", academic.academicYear,
-                                    (e) => setAcademic({ ...academic, academicYear: e.target.value }))}
-
-                                {field("Semester", "semester", academic.semester,
-                                    (e) => setAcademic({ ...academic, semester: e.target.value }), "number")}
-                            </div>
-
-                            <h3>Subject Marks</h3>
-
-                            {academic.subjectMarks.map((subject, index) => (
-                                <div key={index} style={{
-                                    ...cardStyle,
-                                    background: "#f8fafc",
-                                    padding: "18px",
-                                }}>
-                                    <h4>Subject {index + 1}</h4>
-
-                                    <div style={gridStyle}>
-                                        {Object.entries({
-                                            subjectCode: "Subject Code",
-                                            subjectName: "Subject Name",
-                                            credits: "Credits",
-                                            marksObtained: "Marks Obtained",
-                                            maximumMarks: "Maximum Marks",
-                                            grade: "Grade",
-                                        }).map(([key, label]) => (
-                                            <div key={key} style={fieldStyle}>
-                                                <label style={labelStyle}>{label}</label>
-                                                <input
-                                                    style={inputStyle}
-                                                    type={["credits", "marksObtained", "maximumMarks"].includes(key)
-                                                        ? "number" : "text"}
-                                                    step="any"
-                                                    value={subject[key]}
-                                                    required
-                                                    onChange={(e) => updateSubject(index, key, e.target.value)}
-                                                />
-                                            </div>
-                                        ))}
-
-                                        <div style={fieldStyle}>
-                                            <label style={labelStyle}>Result</label>
-                                            <select
-                                                style={inputStyle}
-                                                value={subject.result}
-                                                onChange={(e) => updateSubject(index, "result", e.target.value)}
-                                            >
-                                                <option value="PASS">PASS</option>
-                                                <option value="FAIL">FAIL</option>
-                                            </select>
-                                        </div>
-                                    </div>
-
-                                    {academic.subjectMarks.length > 1 && (
-                                        <button
-                                            type="button"
-                                            onClick={() => setAcademic({
-                                                ...academic,
-                                                subjectMarks: academic.subjectMarks.filter((_, i) => i !== index),
-                                            })}
-                                            style={{ ...buttonStyle, background: "#dc3545" }}
-                                        >
-                                            Remove Subject
-                                        </button>
-                                    )}
+                    {activeTab === "student" && (
+                        <section className="dashboard-card college-form-card">
+                            <div className="card-heading">
+                                <div>
+                                    <h2>Register New Student</h2>
+                                    <p>
+                                        Enter the student's personal and academic details.
+                                    </p>
                                 </div>
-                            ))}
+                            </div>
 
-                            <button
-                                type="button"
-                                style={{ ...buttonStyle, background: "#475569", marginRight: "10px" }}
-                                onClick={() => setAcademic({
-                                    ...academic,
-                                    subjectMarks: [...academic.subjectMarks, { ...initialSubject }],
-                                })}
-                            >
-                                + Add Subject
-                            </button>
+                            <form onSubmit={submitStudent}>
+                                <div className="college-form-grid">
+                                    {field("Full Name", "fullName", student.fullName,
+                                        (e) => setStudent({ ...student, fullName: e.target.value }))}
 
-                            <button style={buttonStyle} disabled={loading}>
-                                {loading ? "Saving..." : "Save Academic Record"}
-                            </button>
-                        </form>
-                    </div>
-                )}
+                                    {field("Email", "email", student.email,
+                                        (e) => setStudent({ ...student, email: e.target.value }), "email")}
 
-                {activeTab === "issue" && (
-                    <div style={cardStyle}>
-                        <h2>Issue Certificate / Marksheet</h2>
-                        <p style={{ color: "#64748b" }}>
-                            Upload the student's original PDF document.
-                        </p>
+                                    {field("Password", "password", student.password,
+                                        (e) => setStudent({ ...student, password: e.target.value }), "password")}
 
-                        <form onSubmit={submitCertificate}>
-                            <div style={gridStyle}>
-                                {field("Student Roll Number", "rollNumber", certificate.rollNumber,
-                                    (e) => setCertificate({ ...certificate, rollNumber: e.target.value }))}
+                                    {field("Roll Number", "rollNumber", student.rollNumber,
+                                        (e) => setStudent({ ...student, rollNumber: e.target.value }))}
 
-                                <div style={fieldStyle}>
-                                    <label style={labelStyle}>Document Type</label>
-                                    <select
-                                        style={inputStyle}
-                                        value={certificate.documentType}
-                                        onChange={(e) => setCertificate({
-                                            ...certificate,
-                                            documentType: e.target.value,
+                                    {field("APAAR ID", "apaarId", student.apaarId,
+                                        (e) => setStudent({ ...student, apaarId: e.target.value }))}
+
+                                    {field("Degree", "degree", student.degree,
+                                        (e) => setStudent({ ...student, degree: e.target.value }))}
+
+                                    {field("Branch", "branch", student.branch,
+                                        (e) => setStudent({ ...student, branch: e.target.value }))}
+
+                                    {field("Admission Year", "admissionYear", student.admissionYear,
+                                        (e) => setStudent({ ...student, admissionYear: e.target.value }), "number")}
+
+                                    {field("Graduation Year", "graduationYear", student.graduationYear,
+                                        (e) => setStudent({ ...student, graduationYear: e.target.value }), "number")}
+
+                                    {field("Date of Birth", "dateOfBirth", student.dateOfBirth,
+                                        (e) => setStudent({ ...student, dateOfBirth: e.target.value }), "date")}
+                                </div>
+
+                                <button className="hr-primary-button" disabled={loading}>
+                                    {loading ? "Registering..." : "Register Student"}
+                                </button>
+                            </form>
+                        </section>
+                    )}
+
+                    {activeTab === "academic" && (
+                        <section className="dashboard-card college-form-card">
+                            <div className="card-heading">
+                                <div>
+                                    <h2>Add Academic Record</h2>
+                                    <p>
+                                        Enter semester details and subject-wise marks.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <form onSubmit={submitAcademic}>
+                                <div className="college-form-grid">
+                                    {field("Student Roll Number", "rollNumber", academic.rollNumber,
+                                        (e) => setAcademic({ ...academic, rollNumber: e.target.value }))}
+
+                                    {field("Academic Year", "academicYear", academic.academicYear,
+                                        (e) => setAcademic({ ...academic, academicYear: e.target.value }))}
+
+                                    {field("Semester", "semester", academic.semester,
+                                        (e) => setAcademic({ ...academic, semester: e.target.value }), "number")}
+                                </div>
+
+                                <div className="college-subject-heading">
+                                    <h3>Subject Marks</h3>
+                                    <span>{academic.subjectMarks.length} subject(s)</span>
+                                </div>
+
+                                {academic.subjectMarks.map((subject, index) => (
+                                    <div className="college-subject-card" key={index}>
+                                        <h4>Subject {index + 1}</h4>
+
+                                        <div className="college-form-grid">
+                                            {Object.entries({
+                                                subjectCode: "Subject Code",
+                                                subjectName: "Subject Name",
+                                                credits: "Credits",
+                                                marksObtained: "Marks Obtained",
+                                                maximumMarks: "Maximum Marks",
+                                                grade: "Grade",
+                                            }).map(([key, label]) => (
+                                                <div className="college-form-field" key={key}>
+                                                    <label>{label}</label>
+                                                    <input
+                                                        className="college-input"
+                                                        type={["credits", "marksObtained", "maximumMarks"].includes(key)
+                                                            ? "number" : "text"}
+                                                        step="any"
+                                                        value={subject[key]}
+                                                        required
+                                                        onChange={(e) => updateSubject(index, key, e.target.value)}
+                                                    />
+                                                </div>
+                                            ))}
+
+                                            <div className="college-form-field">
+                                                <label>Result</label>
+                                                <select
+                                                    className="college-input"
+                                                    value={subject.result}
+                                                    onChange={(e) => updateSubject(index, "result", e.target.value)}
+                                                >
+                                                    <option value="PASS">PASS</option>
+                                                    <option value="FAIL">FAIL</option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        {academic.subjectMarks.length > 1 && (
+                                            <button
+                                                type="button"
+                                                className="college-danger-button"
+                                                onClick={() => setAcademic({
+                                                    ...academic,
+                                                    subjectMarks: academic.subjectMarks.filter((_, i) => i !== index),
+                                                })}
+                                            >
+                                                Remove Subject
+                                            </button>
+                                        )}
+                                    </div>
+                                ))}
+
+                                <div className="college-form-actions">
+                                    <button
+                                        type="button"
+                                        className="hr-secondary-button"
+                                        onClick={() => setAcademic({
+                                            ...academic,
+                                            subjectMarks: [...academic.subjectMarks, { ...initialSubject }],
                                         })}
                                     >
-                                        <option value="PROVISIONAL_DEGREE">Provisional Degree</option>
-                                        <option value="ORIGINAL_DEGREE">Original Degree</option>
-                                        <option value="BONAFIDE_CERTIFICATE">Bonafide Certificate</option>
-                                        <option value="SEMESTER_MARKSHEET">Semester Marksheet</option>
-                                        <option value="CONSOLIDATED_MARKSHEET">Consolidated Marksheet</option>
-                                    </select>
+                                        + Add Subject
+                                    </button>
+
+                                    <button className="hr-primary-button" disabled={loading}>
+                                        {loading ? "Saving..." : "Save Academic Record"}
+                                    </button>
+                                </div>
+                            </form>
+                        </section>
+                    )}
+
+                    {activeTab === "issue" && (
+                        <section className="dashboard-card college-form-card">
+                            <div className="card-heading">
+                                <div>
+                                    <h2>Issue Certificate / Marksheet</h2>
+                                    <p>
+                                        Upload the student's original PDF document.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <form onSubmit={submitCertificate}>
+                                <div className="college-form-grid">
+                                    {field("Student Roll Number", "rollNumber", certificate.rollNumber,
+                                        (e) => setCertificate({ ...certificate, rollNumber: e.target.value }))}
+
+                                    <div className="college-form-field">
+                                        <label>Document Type</label>
+                                        <select
+                                            className="college-input"
+                                            value={certificate.documentType}
+                                            onChange={(e) => setCertificate({
+                                                ...certificate,
+                                                documentType: e.target.value,
+                                            })}
+                                        >
+                                            <option value="PROVISIONAL_DEGREE">Provisional Degree</option>
+                                            <option value="ORIGINAL_DEGREE">Original Degree</option>
+                                            <option value="BONAFIDE_CERTIFICATE">Bonafide Certificate</option>
+                                            <option value="SEMESTER_MARKSHEET">Semester Marksheet</option>
+                                            <option value="CONSOLIDATED_MARKSHEET">Consolidated Marksheet</option>
+                                        </select>
+                                    </div>
+
+                                    {field("Degree", "degree", certificate.degree,
+                                        (e) => setCertificate({ ...certificate, degree: e.target.value }))}
+
+                                    {field("Branch", "branch", certificate.branch,
+                                        (e) => setCertificate({ ...certificate, branch: e.target.value }))}
+
+                                    {field("Graduation Year", "graduationYear", certificate.graduationYear,
+                                        (e) => setCertificate({ ...certificate, graduationYear: e.target.value }), "number")}
+
+                                    {field("Semester (if applicable)", "semester", certificate.semester,
+                                        (e) => setCertificate({ ...certificate, semester: e.target.value }), "number", false)}
+
+                                    {field("CGPA (if applicable)", "cgpa", certificate.cgpa,
+                                        (e) => setCertificate({ ...certificate, cgpa: e.target.value }), "number", false)}
                                 </div>
 
-                                {field("Degree", "degree", certificate.degree,
-                                    (e) => setCertificate({ ...certificate, degree: e.target.value }))}
+                                <div className="college-form-field college-file-field">
+                                    <label>Certificate PDF (Maximum 10 MB)</label>
+                                    <input
+                                        type="file"
+                                        accept=".pdf,application/pdf"
+                                        required
+                                        onChange={(e) => setCertificate({
+                                            ...certificate,
+                                            file: e.target.files[0],
+                                        })}
+                                    />
+                                </div>
 
-                                {field("Branch", "branch", certificate.branch,
-                                    (e) => setCertificate({ ...certificate, branch: e.target.value }))}
+                                <button className="hr-primary-button" disabled={loading}>
+                                    {loading ? "Issuing..." : "Issue Certificate"}
+                                </button>
+                            </form>
+                        </section>
+                    )}
 
-                                {field("Graduation Year", "graduationYear", certificate.graduationYear,
-                                    (e) => setCertificate({ ...certificate, graduationYear: e.target.value }), "number")}
-
-                                {field("Semester (if applicable)", "semester", certificate.semester,
-                                    (e) => setCertificate({ ...certificate, semester: e.target.value }), "number", false)}
-
-                                {field("CGPA (if applicable)", "cgpa", certificate.cgpa,
-                                    (e) => setCertificate({ ...certificate, cgpa: e.target.value }), "number", false)}
+                    {activeTab === "revoke" && (
+                        <section className="dashboard-card college-form-card">
+                            <div className="card-heading">
+                                <div>
+                                    <h2>Revoke Certificate</h2>
+                                    <p>
+                                        Enter the certificate ID to revoke its validity.
+                                    </p>
+                                </div>
                             </div>
 
-                            <div style={fieldStyle}>
-                                <label style={labelStyle}>Certificate PDF (Maximum 10 MB)</label>
-                                <input
-                                    type="file"
-                                    accept=".pdf,application/pdf"
-                                    required
-                                    onChange={(e) => setCertificate({
-                                        ...certificate,
-                                        file: e.target.files[0],
-                                    })}
-                                />
-                            </div>
+                            <form onSubmit={revokeCertificate}>
+                                <div className="college-revoke-field">
+                                    {field("Certificate ID", "certificateId", certificateId,
+                                        (e) => setCertificateId(e.target.value))}
+                                </div>
 
-                            <button style={buttonStyle} disabled={loading}>
-                                {loading ? "Issuing..." : "Issue Certificate"}
-                            </button>
-                        </form>
-                    </div>
-                )}
+                                <button
+                                    className="college-danger-button"
+                                    disabled={loading}
+                                >
+                                    {loading ? "Revoking..." : "Revoke Certificate"}
+                                </button>
+                            </form>
+                        </section>
+                    )}
 
-                {activeTab === "revoke" && (
-                    <div style={cardStyle}>
-                        <h2>Revoke Certificate</h2>
-                        <p style={{ color: "#64748b" }}>
-                            Enter the certificate ID to revoke its validity.
-                        </p>
+                    <footer className="dashboard-footer">
+                        VeriCred · Secure Student Credential Verification
+                    </footer>
 
-                        <form onSubmit={revokeCertificate}>
-                            <div style={{ maxWidth: "450px" }}>
-                                {field("Certificate ID", "certificateId", certificateId,
-                                    (e) => setCertificateId(e.target.value))}
-                            </div>
-
-                            <button
-                                style={{ ...buttonStyle, background: "#dc3545" }}
-                                disabled={loading}
-                            >
-                                {loading ? "Revoking..." : "Revoke Certificate"}
-                            </button>
-                        </form>
-                    </div>
-                )}
+                </div>
             </main>
         </div>
     );
