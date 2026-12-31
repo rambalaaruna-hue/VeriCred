@@ -225,7 +225,7 @@ export default function ForgotPassword() {
                         <span>
                             Your account recovery is protected with secure verification.
                         </span>
-                    </div>git add frontend/src/pages/ForgotPassword.jsx
+                    </div>
 
                 </div>
             </div>
