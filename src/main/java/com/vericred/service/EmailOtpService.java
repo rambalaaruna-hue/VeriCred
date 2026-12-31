@@ -1,65 +1,69 @@
 package com.vericred.service;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import com.vericred.entity.EmailOtp;
 import com.vericred.repository.EmailOtpRepository;
-import org.springframework.beans.factory.ObjectProvider;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.RestClient;
 
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
+import java.util.Map;
 
 @Service
 public class EmailOtpService {
 
     private final EmailOtpRepository emailOtpRepository;
     private final PasswordEncoder passwordEncoder;
-    private final ObjectProvider<JavaMailSender> mailSenderProvider;
+    private final RestClient restClient = RestClient.create();
+
+    @Value("${google.script.url}")
+    private String scriptUrl;
+
+    @Value("${google.script.api-key}")
+    private String apiKey;
 
     private final SecureRandom secureRandom = new SecureRandom();
 
     public EmailOtpService(
             EmailOtpRepository emailOtpRepository,
-            PasswordEncoder passwordEncoder,
-            ObjectProvider<JavaMailSender> mailSenderProvider) {
+            PasswordEncoder passwordEncoder) {
         this.emailOtpRepository = emailOtpRepository;
         this.passwordEncoder = passwordEncoder;
-        this.mailSenderProvider = mailSenderProvider;
     }
 
     @Transactional
     public void generateAndSendOtp(String email) {
 
-        JavaMailSender mailSender = mailSenderProvider.getIfAvailable();
-
-        if (mailSender == null) {
-            throw new IllegalStateException("Email service is not configured.");
-        }
-
-        String otp = String.format("%06d", secureRandom.nextInt(1000000));
-
-        emailOtpRepository.deleteByEmail(email);
+        String otp = String.format("%06d",
+                secureRandom.nextInt(1000000));
 
         EmailOtp emailOtp = new EmailOtp();
+        emailOtpRepository.deleteByEmail(email);
+
         emailOtp.setEmail(email);
         emailOtp.setOtpHash(passwordEncoder.encode(otp));
         emailOtp.setExpiresAt(LocalDateTime.now().plusMinutes(5));
 
         emailOtpRepository.save(emailOtp);
 
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setTo(email);
-        message.setSubject("VeriCred - Email Verification OTP");
-        message.setText(
-                "Your VeriCred verification OTP is: " + otp
-                        + "\n\nThis OTP expires in 5 minutes."
-                        + "\nDo not share this OTP with anyone."
-        );
+        Map<?, ?> response = restClient.post()
+                .uri(scriptUrl)
+                .body(Map.of(
+                        "apiKey", apiKey,
+                        "email", email,
+                        "otp", otp
+                ))
+                .retrieve()
+                .body(Map.class);
 
-        mailSender.send(message);
+        if (response == null ||
+                !Boolean.TRUE.equals(response.get("success"))) {
+            throw new IllegalStateException(
+                    "Unable to send OTP email.");
+        }
     }
 
     @Transactional(noRollbackFor = IllegalArgumentException.class)
@@ -78,7 +82,6 @@ public class EmailOtpService {
         if (LocalDateTime.now().isAfter(emailOtp.getExpiresAt())) {
             emailOtp.setUsed(true);
             emailOtpRepository.save(emailOtp);
-
             throw new IllegalArgumentException("OTP has expired.");
         }
 
@@ -86,14 +89,12 @@ public class EmailOtpService {
 
         if (otp == null || !passwordEncoder.matches(
                 otp, emailOtp.getOtpHash())) {
-
             emailOtpRepository.save(emailOtp);
             throw new IllegalArgumentException("Invalid OTP.");
         }
 
         emailOtp.setUsed(true);
         emailOtp.setVerifiedAt(LocalDateTime.now());
-
         emailOtpRepository.save(emailOtp);
 
         return true;
